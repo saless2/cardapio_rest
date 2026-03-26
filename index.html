@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo do Restaurante</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1>Nosso Cardápio</h1>
+            <p>Escolha, clique e peça pelo WhatsApp!</p>
+        </div>
+    </header>
+
+    <nav class="menu-categorias">
+        <a href="#prato-dia" class="btn-categoria ativo">⭐ Hoje</a>
+        <a href="#buffet" class="btn-categoria">⚖️ Buffet</a>
+        <a href="#pratos-prontos" class="btn-categoria">🍽️ Pratos Prontos</a>
+        <a href="#salgados" class="btn-categoria">🥐 Salgados</a>
+        <a href="#bebidas" class="btn-categoria">🥤 Bebidas</a>
+    </nav>
+
+    <main>
+        <section id="prato-dia" class="categoria destaque">
+            <h2><i class="fas fa-star" style="color: #ffa502;"></i> Prato do Dia</h2>
+            <div id="conteudo-prato-dia">
+                </div>
+        </section>
+
+        <section id="buffet" class="categoria">
+            <h2>Buffet por Quilo</h2>
+            <div class="item" style="border-left: 4px solid #ff4757;">
+                <div class="info">
+                    <h3>Venha almoçar com a gente!</h3>
+                    <p>Todos os dias oferecemos um buffet completo com grande variedade de saladas, guarnições, carnes e pratos quentes. Comida fresca e com tempero caseiro.</p>
+                    <div class="preco-btn">
+                        <span class="preco">R$ 65,90 / kg</span>
+                        </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pratos-prontos" class="categoria">
+            <h2>Pratos Prontos</h2>
+
+            <div class="item">
+                <div class="info">
+                    <h3>Omelete Completo</h3>
+                    <p>Acompanha arroz, feijão e salada fresca.</p>
+                    <div class="preco-btn">
+                        <span class="preco">R$ 22,00</span>
+                        <button onclick="adicionarAoCarrinho('Omelete Completo', 22.00)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="info">
+                    <h3>Peito de Frango Grelhado</h3>
+                    <p>Acompanha arroz, feijão e fritas.</p>
+                    <div class="preco-btn">
+                        <span class="preco">R$ 25,00</span>
+                        <button onclick="adicionarAoCarrinho('Peito de Frango', 25.00)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="info">
+                    <h3>Tiras de Carne aceboladas</h3>
+                    <p>Acompanha arroz, feijão e purê de batatas.</p>
+                    <div class="preco-btn">
+                        <span class="preco">R$ 28,00</span>
+                        <button onclick="adicionarAoCarrinho('Tiras de Carne', 28.00)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="info">
+                    <h3>Parmegiana de Frango</h3>
+                    <p>Molho rústico, queijo derretido. Acompanha arroz e fritas.</p>
+                    <div class="preco-btn">
+                        <span class="preco">R$ 32,00</span>
+                        <button onclick="adicionarAoCarrinho('Parmegiana Frango', 32.00)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="info">
+                    <h3>Parmegiana de Carne</h3>
+                    <p>Molho rústico, queijo derretido. Acompanha arroz e fritas.</p>
+                    <div class="preco-btn">
+                        <span class="preco">R$ 36,00</span>
+                        <button onclick="adicionarAoCarrinho('Parmegiana Carne', 36.00)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="salgados" class="categoria">
+            <h2>Salgados</h2>
+
+            <div class="item">
+                <div class="info">
+                    <h3>Coxinha de Frango</h3>
+                    <p>Massa tradicional com recheio bem temperado.</p>
+                    <div class="preco-btn">
+                        <span class="preco">R$ 7,00</span>
+                        <button onclick="adicionarAoCarrinho('Coxinha Frango', 7.00)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="info">
+                    <h3>Croissant</h3>
+                    <div class="opcoes-chips">
+                        <input type="radio" id="cr-queijo" name="sabor-croissant" value="Queijo" checked>
+                        <label for="cr-queijo">Queijo</label>
+
+                        <input type="radio" id="cr-misto" name="sabor-croissant" value="Presunto e Queijo">
+                        <label for="cr-misto">Presunto e Queijo</label>
+                    </div>
+                    <div class="preco-btn">
+                        <span class="preco">R$ 9,00</span>
+                        <button onclick="adicionarAoCarrinho('Croissant: ' + document.querySelector('input[name=\'sabor-croissant\']:checked').value, 9.00)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="info">
+                    <h3>Pastel</h3>
+                    <div class="opcoes-chips">
+                        <input type="radio" id="pt-queijo" name="sabor-pastel" value="Queijo" checked>
+                        <label for="pt-queijo">Queijo</label>
+
+                        <input type="radio" id="pt-carne" name="sabor-pastel" value="Carne">
+                        <label for="pt-carne">Carne</label>
+
+                        <input type="radio" id="pt-pizza" name="sabor-pastel" value="Pizza">
+                        <label for="pt-pizza">Pizza</label>
+                    </div>
+                    <div class="preco-btn">
+                        <span class="preco">R$ 8,00</span>
+                        <button onclick="adicionarAoCarrinho('Pastel: ' + document.querySelector('input[name=\'sabor-pastel\']:checked').value, 8.00)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="info">
+                    <h3>Refrigerante 2 Litros</h3>
+
+                    <div class="opcoes-chips">
+                        <input type="radio" id="rf2l-coca" name="sabor-2l" value="Coca-Cola" checked>
+                        <label for="rf2l-coca">Coca-Cola</label>
+
+                        <input type="radio" id="rf2l-guarana" name="sabor-2l" value="Guaraná Antarctica">
+                        <label for="rf2l-guarana">Guaraná</label>
+                    </div>
+
+                    <div class="preco-btn">
+                        <span class="preco">R$ 14,00</span>
+                        <button onclick="adicionarAoCarrinho('Refri 2L: ' + document.querySelector('input[name=\'sabor-2l\']:checked').value, 14.00)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="info">
+                    <h3>Café Expresso</h3>
+                    <p>Grãos selecionados moídos na hora.</p>
+                    <div class="preco-btn">
+                        <span class="preco">R$ 5,00</span>
+                        <button onclick="adicionarAoCarrinho('Café Expresso', 5.00)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="barra-carrinho" class="oculto">
+        <div class="resumo-text" onclick="abrirModalCarrinho()">
+            <span id="resumo-carrinho" class="destaque">0 itens | R$ 0,00</span>
+            <span class="subtexto">Ver meu pedido <i class="fas fa-chevron-up"></i></span>
+        </div>
+        <button id="btn-finalizar" onclick="enviarParaWhatsApp()"><i class="fab fa-whatsapp"></i> Enviar</button>
+    </div>
+
+    <div id="modal-carrinho" class="modal-oculto">
+        <div class="modal-conteudo">
+            <div class="modal-cabecalho">
+                <h2>Seu Pedido</h2>
+                <button class="btn-fechar" onclick="fecharModalCarrinho()"><i class="fas fa-times"></i></button>
+            </div>
+            <ul id="lista-itens-modal"></ul>
+
+            <div class="area-checkout">
+                <h4><i class="fas fa-comment-dots"></i> Observações</h4>
+                <textarea id="obs-pedido" placeholder="Ex: Tirar cebola, maionese à parte..."></textarea>
+
+                <h4><i class="fas fa-wallet"></i> Pagamento</h4>
+                <div class="opcoes-chips">
+                    <input type="radio" id="pag-pix" name="forma-pagamento" value="Pix" checked onchange="verificarTroco()">
+                    <label for="pag-pix"><i class="fab fa-pix"></i> Pix</label>
+
+                    <input type="radio" id="pag-cred" name="forma-pagamento" value="Cartão de Crédito" onchange="verificarTroco()">
+                    <label for="pag-cred"><i class="fas fa-credit-card"></i> Crédito</label>
+
+                    <input type="radio" id="pag-deb" name="forma-pagamento" value="Cartão de Débito" onchange="verificarTroco()">
+                    <label for="pag-deb"><i class="fas fa-credit-card"></i> Débito</label>
+
+                    <input type="radio" id="pag-din" name="forma-pagamento" value="Dinheiro" onchange="verificarTroco()">
+                    <label for="pag-din"><i class="fas fa-money-bill-wave"></i> Dinheiro</label>
+                </div>
+
+                <div id="area-troco" style="display: none;">
+                    <label for="valor-troco" style="font-size: 13px; color: #747d8c;">Precisa de troco para quanto?</label>
+                    <input type="number" id="valor-troco" placeholder="Ex: 50" inputmode="numeric">
+                </div>
+            </div>
+
+            <div class="modal-rodape">
+                <button class="btn-enviar-modal" onclick="enviarParaWhatsApp()">Enviar Pedido</button>
+            </div>
+            <div class="modal-rodape">
+                <button class="btn-enviar-modal" onclick="enviarParaWhatsApp()">Enviar para WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alerta-toast" class="toast-oculto">Item adicionado ao pedido!</div>
+
+    <script src="script.js"></script>
+</body>
+</html>
