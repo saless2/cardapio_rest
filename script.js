@@ -1,63 +1,185 @@
-let carrinho = [];
-let total = 0;
-
-// Configuração dos Pratos de Segunda a Domingo
-const cardapioDaSemana = {
-    0: { nome: "Macarronada de Domingo", desc: "Massa fresca com molho rústico e frango assado.", preco: 35.00, img: "https://via.placeholder.com/100" },
-    1: { nome: "Virado à Paulista", desc: "Arroz, tutu, bisteca, couve, ovo e banana frita.", preco: 28.00, img: "https://via.placeholder.com/100" },
-    2: { nome: "Bife a Rolê", desc: "Acompanha purê de batatas cremoso e arroz branco.", preco: 30.00, img: "https://via.placeholder.com/100" },
-    3: { nome: "Feijoada Completa", desc: "Acompanha arroz, farofa, couve e laranja.", preco: 32.00, img: "https://via.placeholder.com/100" },
-    4: { nome: "Prato Feito: Frango Assado", desc: "Frango suculento com arroz, feijão e salada.", preco: 25.00, img: "https://via.placeholder.com/100" },
-    5: { nome: "Filé de Peixe Empanado", desc: "Com arroz, feijão, pirão e salada.", preco: 29.00, img: "https://via.placeholder.com/100" },
-    6: { nome: "Feijoada de Sábado", desc: "A tradicional com todos os pertences.", preco: 38.00, img: "https://via.placeholder.com/100" }
+// ==========================================
+// 1. BANCO DE DADOS DO CARDÁPIO (JSON Dinâmico)
+// ==========================================
+const bancoDeDados = {
+    "pratos-prontos": [
+        { id: "p1", nome: "Omelete Completo", desc: "Acompanha arroz, feijão e salada fresca.", preco: 22.00 },
+        { id: "p2", nome: "Peito de Frango", desc: "Acompanha arroz, feijão e fritas.", preco: 25.00 },
+        { id: "p3", nome: "Parmegiana de Carne", desc: "Molho rústico, queijo. Com arroz e fritas.", preco: 36.00 }
+    ],
+    "salgados": [
+        { id: "s1", nome: "Coxinha de Frango", desc: "Massa tradicional com recheio temperado.", preco: 7.00 },
+        { id: "s2", nome: "Croissant", preco: 9.00, opcoes: ["Queijo", "Presunto e Queijo"] },
+        { id: "s3", nome: "Pastel", preco: 8.00, opcoes: ["Queijo", "Carne", "Frango c/ Catupiry", "Pizza"] }
+    ],
+    "bebidas": [
+        { id: "b1", nome: "Refrigerante Lata", preco: 6.00, opcoes: ["Coca-Cola", "Guaraná", "Sprite"] },
+        { id: "b2", nome: "Refrigerante 2L", preco: 14.00, opcoes: ["Coca-Cola", "Guaraná Antarctica"] },
+        { id: "b3", nome: "Café Expresso", desc: "Grãos moídos na hora.", preco: 5.00 }
+    ]
 };
 
-// Carrega o prato correto assim que a página abre
-window.onload = function() {
-    // getDay() retorna 0 para domingo, 1 para segunda...
-    const diaAtual = new Date().getDay();
-    const pratoDeHoje = cardapioDaSemana[diaAtual];
+const cardapioDaSemana = {
+    0: { nome: "Macarronada", desc: "Com frango assado.", preco: 35.00 },
+    1: { nome: "Virado à Paulista", desc: "Arroz, tutu, bisteca...", preco: 28.00 },
+    2: { nome: "Bife a Rolê", desc: "Com purê de batatas.", preco: 30.00 },
+    3: { nome: "Feijoada Light", desc: "Acompanha arroz, farofa e couve.", preco: 32.00 },
+    4: { nome: "Prato Feito: Frango", desc: "Arroz, feijão e salada.", preco: 25.00 },
+    5: { nome: "Filé de Peixe", desc: "Com arroz, pirão e salada.", preco: 29.00 },
+    6: { nome: "Feijoada Completa", desc: "A tradicional.", preco: 38.00 }
+};
 
-    const containerPrato = document.getElementById('conteudo-prato-dia');
-    containerPrato.innerHTML = `
+let carrinho = [];
+let total = 0;
+let tempoEstimado = "15 a 20 minutos"; // Padrão
+
+// ==========================================
+// 2. INICIALIZAÇÃO E REGRAS DE HORÁRIO
+// ==========================================
+window.onload = function() {
+    renderizarPratoDoDia();
+    renderizarCatalogo(); // Desenha a tela a partir do JSON
+    verificarRegrasDeHorario(); // Trava horário e define tempo de entrega
+};
+
+function verificarRegrasDeHorario() {
+    const agora = new Date();
+    const hora = agora.getHours();
+    const min = agora.getMinutes();
+    const tempoDecimal = hora + (min / 60);
+
+    // Regra 1: Horário de Pico (Entre 12:00 e 13:30)
+    if (tempoDecimal >= 12 && tempoDecimal <= 13.5) {
+        tempoEstimado = "40 a 50 minutos";
+        document.getElementById('aviso-pico').style.display = 'block';
+    }
+
+    // Atualiza o texto no modal
+    document.getElementById('info-tempo-entrega').innerHTML = `<i class="fas fa-motorcycle"></i> Previsão de entrega: <strong>${tempoEstimado}</strong>`;
+
+    // Regra 2: Trava de Funcionamento (Aberto das 08:00 às 18:00)
+    const btnWhatsApp = document.getElementById('btn-enviar-whatsapp');
+    if (hora < 8 || hora >= 18) {
+        btnWhatsApp.disabled = true;
+        btnWhatsApp.innerText = "Restaurante Fechado";
+        btnWhatsApp.classList.add('btn-fechado');
+        document.getElementById('info-tempo-entrega').innerHTML = `<i class="fas fa-store-slash"></i> Estamos fechados agora.`;
+    }
+}
+
+// ==========================================
+// 3. RENDERIZAÇÃO E BUSCA (A Mágica)
+// ==========================================
+function renderizarPratoDoDia() {
+    const diaAtual = new Date().getDay();
+    const prato = cardapioDaSemana[diaAtual];
+
+    document.getElementById('conteudo-prato-dia').innerHTML = `
         <div class="item">
             <div class="info">
-                <h3>${pratoDeHoje.nome}</h3>
-                <p>${pratoDeHoje.desc}</p>
+                <h3>${prato.nome}</h3>
+                <p>${prato.desc}</p>
                 <div class="preco-btn">
-                    <span class="preco">R$ ${pratoDeHoje.preco.toFixed(2).replace('.', ',')}</span>
-                    <button onclick="adicionarAoCarrinho('${pratoDeHoje.nome}', ${pratoDeHoje.preco})"><i class="fas fa-plus"></i></button>
+                    <span class="preco">R$ ${prato.preco.toFixed(2).replace('.', ',')}</span>
+                    <button onclick="adicionarAoCarrinho('${prato.nome}', ${prato.preco})"><i class="fas fa-plus"></i></button>
                 </div>
             </div>
         </div>
     `;
+}
 
-    // Garante que o modal comece oculto
-    document.getElementById('modal-carrinho').style.display = "none";
-};
+// Essa função varre o JSON e desenha o HTML de todas as categorias
+function renderizarCatalogo(termoBusca = "") {
+    for (const categoria in bancoDeDados) {
+        const container = document.getElementById(`lista-${categoria}`);
+        if (!container) continue;
+
+        container.innerHTML = "";
+        let html = "";
+
+        bancoDeDados[categoria].forEach(item => {
+            // Se tiver termo de busca e o nome não bater, pula o item
+            if (termoBusca && !item.nome.toLowerCase().includes(termoBusca.toLowerCase())) return;
+
+            // Monta os Chips se o item tiver "opcoes"
+            let htmlOpcoes = "";
+            if (item.opcoes) {
+                htmlOpcoes += `<div class="opcoes-chips">`;
+                item.opcoes.forEach((opcao, index) => {
+                    const checked = index === 0 ? "checked" : "";
+                    htmlOpcoes += `
+                        <input type="radio" id="${item.id}-${index}" name="sabor-${item.id}" value="${opcao}" ${checked}>
+                        <label for="${item.id}-${index}">${opcao}</label>
+                    `;
+                });
+                htmlOpcoes += `</div>`;
+            }
+
+            html += `
+            <div class="item">
+                <div class="info">
+                    <h3>${item.nome}</h3>
+                    ${item.desc ? `<p>${item.desc}</p>` : ''}
+                    ${htmlOpcoes}
+                    <div class="preco-btn">
+                        <span class="preco">R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+                        <button onclick="prepararAdicao('${item.id}')"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>`;
+        });
+        container.innerHTML = html;
+    }
+}
+
+function filtrarCardapio() {
+    const termo = document.getElementById('campo-busca').value;
+    renderizarCatalogo(termo);
+}
+
+// ==========================================
+// 4. LÓGICA DO CARRINHO
+// ==========================================
+function prepararAdicao(itemId) {
+    let itemEncontrado;
+    // Acha o item no banco de dados
+    for (const cat in bancoDeDados) {
+        const busca = bancoDeDados[cat].find(i => i.id === itemId);
+        if (busca) itemEncontrado = busca;
+    }
+
+    let nomeFinal = itemEncontrado.nome;
+
+    // Se tiver opções (Chips), pega a que estiver marcada
+    if (itemEncontrado.opcoes) {
+        const selecionado = document.querySelector(`input[name="sabor-${itemId}"]:checked`);
+        if (selecionado) nomeFinal += ` (${selecionado.value})`;
+    }
+
+    adicionarAoCarrinho(nomeFinal, itemEncontrado.preco);
+}
 
 function adicionarAoCarrinho(nomeItem, precoItem) {
     carrinho.push({ nome: nomeItem, preco: precoItem });
     total += precoItem;
     atualizarBarraCarrinho();
-    mostrarAlerta();
+
+    const alerta = document.getElementById('alerta-toast');
+    alerta.classList.add('mostrar');
+    setTimeout(() => alerta.classList.remove('mostrar'), 2000);
 }
 
 function removerDoCarrinho(index) {
     total -= carrinho[index].preco;
-    carrinho.splice(index, 1); // Remove o item da lista
+    carrinho.splice(index, 1);
     atualizarBarraCarrinho();
-    renderizarItensModal(); // Atualiza a tela do modal
-
-    if (carrinho.length === 0) {
-        fecharModalCarrinho();
-    }
+    renderizarItensModal();
+    if (carrinho.length === 0) fecharModalCarrinho();
 }
 
 function atualizarBarraCarrinho() {
     const barra = document.getElementById('barra-carrinho');
     const resumo = document.getElementById('resumo-carrinho');
-
     if (carrinho.length > 0) {
         barra.classList.remove('oculto');
         resumo.innerText = `${carrinho.length} itens | R$ ${total.toFixed(2).replace('.', ',')}`;
@@ -66,17 +188,6 @@ function atualizarBarraCarrinho() {
     }
 }
 
-function mostrarAlerta() {
-    const alerta = document.getElementById('alerta-toast');
-    alerta.classList.add('mostrar');
-
-    // Esconde depois de 2 segundos
-    setTimeout(() => {
-        alerta.classList.remove('mostrar');
-    }, 2000);
-}
-
-// Funções do Modal (Ver pedido e apagar)
 function abrirModalCarrinho() {
     if (carrinho.length > 0) {
         document.getElementById('modal-carrinho').style.display = "flex";
@@ -84,72 +195,44 @@ function abrirModalCarrinho() {
     }
 }
 
-function fecharModalCarrinho() {
-    document.getElementById('modal-carrinho').style.display = "none";
-}
+function fecharModalCarrinho() { document.getElementById('modal-carrinho').style.display = "none"; }
 
 function renderizarItensModal() {
     const lista = document.getElementById('lista-itens-modal');
-    lista.innerHTML = ""; // Limpa antes de recriar
-
+    lista.innerHTML = "";
     carrinho.forEach((item, index) => {
         lista.innerHTML += `
             <li>
-                <div>
-                    <strong>${item.nome}</strong><br>
-                    <span style="color: #2ed573;">R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
-                </div>
+                <div><strong>${item.nome}</strong><br><span style="color:#2ed573;">R$ ${item.preco.toFixed(2).replace('.', ',')}</span></div>
                 <button class="btn-remover" onclick="removerDoCarrinho(${index})"><i class="fas fa-trash"></i></button>
-            </li>
-        `;
+            </li>`;
     });
 }
 
-// Mostra ou esconde o campo de troco dependendo da forma de pagamento
 function verificarTroco() {
-    const formaPagamento = document.querySelector('input[name="forma-pagamento"]:checked').value;
-    const areaTroco = document.getElementById('area-troco');
-
-    if (formaPagamento === 'Dinheiro') {
-        areaTroco.style.display = 'block';
-    } else {
-        areaTroco.style.display = 'none';
-    }
+    const pag = document.querySelector('input[name="forma-pagamento"]:checked').value;
+    document.getElementById('area-troco').style.display = (pag === 'Dinheiro') ? 'block' : 'none';
 }
 
-// Envia os dados completos
 function enviarParaWhatsApp() {
     const numeroWhatsApp = "5511999999999";
-    let textoPedido = "Olá! Gostaria de fazer o seguinte pedido:%0A%0A";
+    let texto = "Olá! Gostaria de pedir na minha sala:%0A%0A";
 
-    // Lista os itens
-    carrinho.forEach((item, index) => {
-        textoPedido += `${index + 1}. ${item.nome} - R$ ${item.preco.toFixed(2).replace('.', ',')}%0A`;
-    });
+    carrinho.forEach((i, index) => { texto += `${index + 1}. ${i.nome} - R$ ${i.preco.toFixed(2).replace('.', ',')}%0A`; });
 
-    textoPedido += `%0A*Total: R$ ${total.toFixed(2).replace('.', ',')}*`;
+    texto += `%0A*Total: R$ ${total.toFixed(2).replace('.', ',')}*`;
 
-    // Captura as Observações
     const obs = document.getElementById('obs-pedido').value;
-    if (obs.trim() !== "") {
-        textoPedido += `%0A%0A*Observações:* ${obs}`;
-    }
+    if (obs.trim()) texto += `%0A%0A*Observações/Sala:* ${obs}`;
 
-    // Captura a Forma de Pagamento e Troco
-    const pagamento = document.querySelector('input[name="forma-pagamento"]:checked').value;
-    textoPedido += `%0A%0A*Forma de Pagamento:* ${pagamento}`;
-
-    if (pagamento === 'Dinheiro') {
+    const pag = document.querySelector('input[name="forma-pagamento"]:checked').value;
+    texto += `%0A*Pagamento:* ${pag}`;
+    if (pag === 'Dinheiro') {
         const troco = document.getElementById('valor-troco').value;
-        if (troco) {
-            textoPedido += `%0A*Troco para:* R$ ${parseFloat(troco).toFixed(2).replace('.', ',')}`;
-        } else {
-            textoPedido += `%0A*Troco:* Não precisa`;
-        }
+        texto += troco ? `%0A*Troco para:* R$ ${parseFloat(troco).toFixed(2).replace('.', ',')}` : `%0A*Troco:* Não precisa`;
     }
 
-    textoPedido += "%0A%0AAguardo confirmação!";
+    texto += `%0A*Previsão de entrega aceita:* ${tempoEstimado}%0A%0AAguardo confirmação!`;
 
-    const url = `https://wa.me/${numeroWhatsApp}?text=${textoPedido}`;
-    window.open(url, '_blank');
+    window.open(`https://wa.me/${numeroWhatsApp}?text=${texto}`, '_blank');
 }
